@@ -5,7 +5,7 @@ import { FLOWER, FLOWERS } from './loader-config';
 
 /**
  * Dev-only tuning panel for the loading screen (rendered by app/loading-screen.tsx only in
- * development and only when the URL has `?tune=1`). Same idea as app/desk-tuner.tsx:
+ * development and only when the URL has `?tune=1`).
  *
  *  - `css.*` controls set `--<key>` on <html> as inline styles (the defaults live on
  *    :root in globals.css, under "Loading screen").

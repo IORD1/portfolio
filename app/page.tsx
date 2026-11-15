@@ -5,10 +5,7 @@ import { useEffect } from 'react';
 import { selectedWork, sideQuests, type Project } from './projects/projects-data';
 import { mainVisuals, miniVisuals, cardAnimClass } from './projects/visuals';
 import ThemeToggle from './theme-toggle';
-import LoadingScreenButton, { DeskLoadingGate } from './loading-screen';
-import DeskPlant from './desk-plant-three';
-import DeskLamp from './desk-lamp-three';
-import DeskTuner from './desk-tuner';
+import LoadingScreenButton, { PageLoadingGate } from './loading-screen';
 
 function ProjectCard({ project }: { project: Project }) {
   const sizeClass = project.card.size ? ` ${project.card.size}` : '';
@@ -173,8 +170,8 @@ export default function Home() {
   return (
     <>
 
-      {/* Covers the page until the desk assets (mat, 3D plant, 3D lamp) have rendered */}
-      <DeskLoadingGate />
+      {/* Covers the page while it loads */}
+      <PageLoadingGate />
       {/* NAV + HERO: together fill the first viewport */}
       <div className="fold">
       <nav className="nav">
@@ -209,26 +206,8 @@ export default function Home() {
         </div>
       </nav>
 
-      {/* HERO */}
-      <div className="desk">
-        <header className="hero">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/desk/cutting-mat.svg" alt="" className="mat mat-svg" draggable={false} />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/desk/cutting-mat-photo.webp" alt="" className="mat mat-photo" loading="lazy" draggable={false} />
-          <div className="hero-inner"></div>
-        </header>
-        <DeskPlant />
-        {/* Lamp: click to switch; renders its own light pool (.desk-glow, .desk-lamp-halo) */}
-        <DeskLamp />
-        {/* Dev-only tuning panel (sliders for lamp/plant placement, camera, light, wind; copies a config JSON) */}
-        {process.env.NODE_ENV === 'development' && <DeskTuner />}
-        {/* Sun through a window off to the left: frame shadows and foliage drifting over the desk */}
-        <div className="desk-sun" aria-hidden="true">
-          <div className="desk-sun-window"><div className="desk-sun-panes"></div></div>
-          <div className="desk-sun-leaves"></div>
-        </div>
-      </div>
+      {/* HERO (intentionally empty for now) */}
+      <header className="hero" />
       </div>
 
       {/* WORK / PROJECTS */}

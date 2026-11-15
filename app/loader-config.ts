@@ -16,10 +16,10 @@
  * Own module so the tuner and the screen can both import it without a cycle.
  */
 export const FLOWERS = [
-  { id: 'teal', frames: 9 }, // public/desk/flower/teal/step-01..09.webp: closed bud -> full bloom
-  { id: 'lotus', frames: 8 }, // public/desk/flower/lotus/step-01..08.webp
-  { id: 'sunflower', frames: 8 }, // public/desk/flower/sunflower/step-01..08.webp (no transparent full-bloom frame yet)
-  { id: 'lily', frames: 8 }, // public/desk/flower/lily/step-01..08.webp (frames padded to one canvas; no transparent full-bloom frame yet)
+  { id: 'teal', frames: 9 }, // public/flower/teal/step-01..09.webp: closed bud -> full bloom
+  { id: 'lotus', frames: 8 }, // public/flower/lotus/step-01..08.webp
+  { id: 'sunflower', frames: 8 }, // public/flower/sunflower/step-01..08.webp (no transparent full-bloom frame yet)
+  { id: 'lily', frames: 8 }, // public/flower/lily/step-01..08.webp (frames padded to one canvas; no transparent full-bloom frame yet)
 ];
 
 export const FLOWER = {

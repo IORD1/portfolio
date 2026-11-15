@@ -97,9 +97,10 @@ button { background: none; border: 0; color: inherit; font: inherit; cursor: poi
 
 /* ====== Container ====== */
 .wrap {
+  --pad: 32px;
   max-width: 1160px;
   margin: 0 auto;
-  padding: 0 32px;
+  padding: 0 var(--pad);
 }
 
 /* ====== Nav ====== */
@@ -234,389 +235,11 @@ button { background: none; border: 0; color: inherit; font: inherit; cursor: poi
   flex-direction: column;
 }
 
-/* ====== Desk (top-down scene under the nav) ====== */
-.desk {
-  /* Mat size drives everything else on the desk (lamp size, light pool). See .hero for how it is derived. */
-  --mat-tilt: 13deg;
-  --mat-bleed: 20px;
-  --mat-gap: 12px;
-  --mat-ratio: 0.75; /* height / width: the SVG mat is 4:3; the photo mat overrides this below */
-  --mat-w: min(
-    calc((100svh - 80px - var(--mat-gap)) / (sin(var(--mat-tilt)) + var(--mat-ratio) * cos(var(--mat-tilt)))),
-    calc((100vw + var(--mat-bleed) - 40px) / (cos(var(--mat-tilt)) + var(--mat-ratio) * sin(var(--mat-tilt)))),
-    1400px
-  );
-  --mat-h: calc(var(--mat-w) * var(--mat-ratio));
-  /* Lamp: render box in the top-left corner; the cap is roughly 2/3 of the box.
-     Everything below is live-tunable from the dev panel (app/desk-tuner.tsx). */
-  --lamp-scale: 0.635; /* box width as a fraction of the mat width */
-  --lamp-w: calc(var(--mat-w) * var(--lamp-scale));
-  --lamp-x: -326px; /* negative: the box hangs off the top-left corner, the cap sits in the corner */
-  --lamp-y: -274px;
-  --lamp-rgb: 240 126 20; /* colour of the light pool on the desk (#f07e14) */
-  --lamp-pool: 3; /* pool diameter, in lamp widths */
-  --lamp-pool-a: 0.34; /* pool strength at the centre */
-  --lamp-halo: 1.75; /* bright halo diameter, in lamp widths */
-  --lamp-halo-a: 0.9;
-  /* Plant: pot sits just off the bottom-left corner, only its rim shows */
-  --plant-w: 1800px;
-  --plant-x: -836px;
-  --plant-y: -902px; /* from the bottom edge */
-  --plant-bright: 0.8;
-  --plant-sat: 1.15;
-  --plant-hue: 10deg;
+/* ====== Hero (empty for now; fills the rest of the first screen under the nav) ====== */
+.hero {
   position: relative;
   flex: 1;
-  display: flex;
-  flex-direction: column;
   width: 100%;
-  overflow: hidden;
-  background: #ffffff;
-}
-
-:root[data-theme="dark"] .desk {
-  background: var(--bg);
-}
-
-/* Warm light the lamp throws on the desk. Both layers fade with data-lamp="off" on .desk
-   (set by app/desk-lamp-three.tsx). Centre = the lamp cap. */
-.desk-glow {
-  position: absolute;
-  z-index: 4;
-  left: calc(var(--lamp-x) + var(--lamp-w) * 0.5);
-  top: calc(var(--lamp-y) + var(--lamp-w) * 0.55);
-  width: calc(var(--lamp-w) * var(--lamp-pool));
-  height: calc(var(--lamp-w) * var(--lamp-pool));
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  pointer-events: none;
-  /* multiply: a warm tint on the white desk (screen/soft-light cannot colour white) */
-  background: radial-gradient(
-    circle,
-    rgb(var(--lamp-rgb) / var(--lamp-pool-a)) 0%,
-    rgb(var(--lamp-rgb) / calc(var(--lamp-pool-a) * 0.4)) 38%,
-    transparent 70%
-  );
-  mix-blend-mode: multiply;
-  transition: opacity 0.45s ease;
-}
-
-:root[data-theme="dark"] .desk-glow {
-  mix-blend-mode: screen;
-  background: radial-gradient(
-    circle,
-    rgb(var(--lamp-rgb) / calc(var(--lamp-pool-a) * 0.9)) 0%,
-    rgb(var(--lamp-rgb) / calc(var(--lamp-pool-a) * 0.33)) 38%,
-    transparent 70%
-  );
-}
-
-/* Bright halo right around the lamp: lifts its own cast shadow and glows in dark theme */
-.desk-lamp-halo {
-  position: absolute;
-  z-index: 6;
-  left: calc(var(--lamp-x) + var(--lamp-w) * 0.5);
-  top: calc(var(--lamp-y) + var(--lamp-w) * 0.5);
-  width: calc(var(--lamp-w) * var(--lamp-halo));
-  height: calc(var(--lamp-w) * var(--lamp-halo));
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  pointer-events: none;
-  /* a paler version of the pool colour, so one colour control drives both */
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, rgb(var(--lamp-rgb) / var(--lamp-halo-a)), rgb(255 255 255 / var(--lamp-halo-a)) 55%) 0%,
-    color-mix(in srgb, rgb(var(--lamp-rgb) / calc(var(--lamp-halo-a) * 0.4)), rgb(255 255 255 / calc(var(--lamp-halo-a) * 0.4)) 30%) 30%,
-    transparent 62%
-  );
-  mix-blend-mode: screen;
-  transition: opacity 0.45s ease;
-}
-
-.desk[data-lamp="off"] .desk-glow,
-.desk[data-lamp="off"] .desk-lamp-halo {
-  opacity: 0;
-}
-
-/* The lamp itself (three.js canvas, clickable) */
-.desk-lamp {
-  position: absolute;
-  z-index: 6;
-  left: var(--lamp-x);
-  top: var(--lamp-y);
-  width: var(--lamp-w);
-  height: var(--lamp-w);
-  background: transparent;
-  outline: none;
-  /* sun is off to the left: cast shadow to the right, like the plant */
-  filter: drop-shadow(44px 20px 12px rgba(40, 28, 14, 0.45));
-}
-.desk-lamp:focus-visible {
-  outline: 2px dashed rgba(0, 0, 0, 0.45);
-  outline-offset: -10px;
-  border-radius: 50%;
-}
-.desk-lamp > canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.desk-plant {
-  position: absolute;
-  z-index: 5;
-  /* placement and grade come from --plant-* on .desk (live-tunable from the dev panel) */
-  left: var(--plant-x);
-  bottom: var(--plant-y);
-  width: var(--plant-w);
-  height: var(--plant-w);
-  pointer-events: none;
-  background: transparent;
-  /* deeper, darker green than the raw render; sun is off to the left, so the leaves throw a long soft shadow to the right */
-  filter: brightness(var(--plant-bright)) saturate(var(--plant-sat)) hue-rotate(var(--plant-hue))
-    drop-shadow(64px 26px 14px rgba(40, 28, 14, 0.5));
-}
-.desk-plant > canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-@media (max-width: 700px) {
-  .desk-plant, .desk-lamp, .desk-lamp-halo, .desk-glow { display: none; }
-}
-
-
-/* ====== Sunlight through a window (sun is off to the left of the scene) ====== */
-.desk-sun {
-  --sun-angle: 0deg;          /* lean of the window projection (0 = square to the screen, + = clockwise) */
-  --sun-skew: -10deg;         /* perspective stretch of the projection */
-  --sun-strength: 1;          /* 0 = off, 1 = as designed */
-  --sun-speed: 24s;           /* one sway, there and back */
-  --sun-shade: 74, 56, 46;    /* colour of everything the sun does not reach */
-  --pane-w: 350px;
-  --pane-h: 410px;
-  --mullion: 40px;
-  --soft: 18px;               /* penumbra on every shadow edge (blur radius) */
-  --win-w: calc(3 * var(--pane-w) + 2 * var(--mullion));
-  --win-h: calc(2 * var(--pane-h) + var(--mullion));
-  position: absolute;
-  inset: 0;
-  z-index: 7;                 /* over the mat, the plant and the lamp: shadows fall on everything */
-  overflow: hidden;
-  pointer-events: none;
-  opacity: var(--sun-strength);
-}
-
-/* Depth: the far side of the desk, away from the window, sinks further into shade. */
-.desk-sun::before {
-  content: "";
-  position: absolute;
-  inset: -10%;
-  background: linear-gradient(100deg,
-    rgba(var(--sun-shade), 0) 0%,
-    rgba(var(--sun-shade), 0) 40%,
-    rgba(var(--sun-shade), 0.2) 70%,
-    rgba(var(--sun-shade), 0.36) 100%);
-  mix-blend-mode: multiply;
-}
-
-/* Warmth where the sun lands, so the white desk reads as sunlit and not as paper. */
-.desk-sun::after {
-  content: "";
-  position: absolute;
-  inset: -10%;
-  background: linear-gradient(100deg,
-    rgba(255, 200, 130, 0.26) 0%,
-    rgba(255, 214, 150, 0.12) 40%,
-    rgba(255, 214, 150, 0) 60%);
-  mix-blend-mode: multiply;
-}
-
-/*
- * The window. One big sheet of shade, with the panes cut out of it by a mask so the
- * desk shows through bright where the sun comes in. The mask lives on the inner sheet
- * (so it rotates with it); the outer wrapper blurs the finished cut-out for a real
- * penumbra and carries the sway, so the blur is rendered once and just moves.
- */
-.desk-sun-window {
-  position: absolute;
-  left: 34%;
-  top: 46%;
-  width: 2600px;
-  height: 2600px;
-  margin: -1300px 0 0 -1300px;
-  filter: blur(var(--soft));
-  will-change: transform;
-  animation: sun-sway var(--sun-speed) ease-in-out infinite alternate;
-}
-
-.desk-sun-panes {
-  position: absolute;
-  inset: 0;
-  background: rgba(var(--sun-shade), 0.38);
-  mix-blend-mode: multiply;
-  transform: rotate(var(--sun-angle)) skewX(var(--sun-skew));
-  mask-image:
-    /* mullions, only inside the window */
-    repeating-linear-gradient(90deg,
-      transparent 0 var(--pane-w),
-      #000 var(--pane-w) calc(var(--pane-w) + var(--mullion))),
-    repeating-linear-gradient(180deg,
-      transparent 0 var(--pane-h),
-      #000 var(--pane-h) calc(var(--pane-h) + var(--mullion))),
-    /* the wall: everything outside the frame */
-    linear-gradient(90deg,
-      #000 calc(50% - var(--win-w) / 2),
-      transparent calc(50% - var(--win-w) / 2),
-      transparent calc(50% + var(--win-w) / 2),
-      #000 calc(50% + var(--win-w) / 2)),
-    linear-gradient(180deg,
-      #000 calc(50% - var(--win-h) / 2),
-      transparent calc(50% - var(--win-h) / 2),
-      transparent calc(50% + var(--win-h) / 2),
-      #000 calc(50% + var(--win-h) / 2));
-  mask-size: var(--win-w) var(--win-h), var(--win-w) var(--win-h), 100% 100%, 100% 100%;
-  mask-position: center;
-  mask-repeat: no-repeat;
-  -webkit-mask-image:
-    repeating-linear-gradient(90deg,
-      transparent 0 var(--pane-w),
-      #000 var(--pane-w) calc(var(--pane-w) + var(--mullion))),
-    repeating-linear-gradient(180deg,
-      transparent 0 var(--pane-h),
-      #000 var(--pane-h) calc(var(--pane-h) + var(--mullion))),
-    linear-gradient(90deg,
-      #000 calc(50% - var(--win-w) / 2),
-      transparent calc(50% - var(--win-w) / 2),
-      transparent calc(50% + var(--win-w) / 2),
-      #000 calc(50% + var(--win-w) / 2)),
-    linear-gradient(180deg,
-      #000 calc(50% - var(--win-h) / 2),
-      transparent calc(50% - var(--win-h) / 2),
-      transparent calc(50% + var(--win-h) / 2),
-      #000 calc(50% + var(--win-h) / 2));
-  -webkit-mask-size: var(--win-w) var(--win-h), var(--win-w) var(--win-h), 100% 100%, 100% 100%;
-  -webkit-mask-position: center;
-  -webkit-mask-repeat: no-repeat;
-}
-
-/* Foliage outside the window: soft blobs drifting through the panes, the "moving shadow" from the reference. */
-.desk-sun-leaves {
-  position: absolute;
-  left: -30%;
-  top: -40%;
-  width: 170%;
-  height: 190%;
-  background:
-    radial-gradient(38% 26% at 22% 30%, rgba(var(--sun-shade), 0.42) 0%, rgba(var(--sun-shade), 0) 70%),
-    radial-gradient(30% 22% at 55% 62%, rgba(var(--sun-shade), 0.34) 0%, rgba(var(--sun-shade), 0) 70%),
-    radial-gradient(26% 30% at 78% 22%, rgba(var(--sun-shade), 0.3) 0%, rgba(var(--sun-shade), 0) 70%),
-    radial-gradient(22% 18% at 40% 84%, rgba(var(--sun-shade), 0.3) 0%, rgba(var(--sun-shade), 0) 70%);
-  filter: blur(34px);
-  mix-blend-mode: multiply;
-  will-change: transform;
-  animation: sun-drift calc(var(--sun-speed) * 1.6) ease-in-out infinite alternate;
-}
-
-@keyframes sun-sway {
-  from { transform: rotate(0deg) translate(0, 0); }
-  to   { transform: rotate(1.8deg) translate(22px, 10px); }
-}
-
-@keyframes sun-drift {
-  from { transform: translate(0, 0) scale(1); }
-  to   { transform: translate(-70px, 40px) scale(1.08); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .desk-sun-window, .desk-sun-leaves { animation: none; }
-}
-
-/* At night the window gives a faint cool moon, not a sunbeam. */
-:root[data-theme="dark"] .desk-sun { --sun-strength: 0.55; }
-:root[data-theme="dark"] .desk-sun::after {
-  background: linear-gradient(100deg,
-    rgba(170, 196, 255, 0.22) 0%,
-    rgba(170, 196, 255, 0.1) 40%,
-    rgba(170, 196, 255, 0) 62%);
-  mix-blend-mode: screen;
-}
-
-/* ====== Hero (the cutting mat) ====== */
-.hero {
-  /*
-   * Mat (--mat-ratio tall), tilted. Sized from the viewport so the rotated bounding box
-   * fills the desk height (minus a small top gap), sits flush with the
-   * bottom of the fold, and its bottom-right corner runs 20px off-screen.
-   */
-  position: absolute;
-  z-index: 3;
-  width: var(--mat-w);
-  height: var(--mat-h);
-  /* offsets convert the rotated bounding box back to the unrotated box */
-  right: calc((var(--mat-w) * (cos(var(--mat-tilt)) - 1) + var(--mat-h) * sin(var(--mat-tilt))) / 2 - var(--mat-bleed));
-  bottom: calc((var(--mat-w) * sin(var(--mat-tilt)) + var(--mat-h) * (cos(var(--mat-tilt)) - 1)) / 2);
-  border-radius: var(--radius);
-  overflow: hidden;
-  box-shadow: 8px 12px 28px rgba(0, 0, 0, 0.32);
-  transform: rotate(calc(-1 * var(--mat-tilt)));
-  transform-origin: center;
-}
-
-.mat {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  user-select: none;
-}
-/* Two mats to choose from (dev tuner "Mat" switch sets data-mat on .desk): the drawn SVG (default)
-   or the photo. Hard-code the winner by deleting the other <img> in page.tsx and this block. */
-.mat-photo {
-  display: none;
-}
-.desk[data-mat="photo"] {
-  --mat-ratio: 0.6556; /* public/desk/cutting-mat-photo.webp is 2131 x 1397 */
-}
-.desk[data-mat="photo"] .mat-svg {
-  display: none;
-}
-.desk[data-mat="photo"] .mat-photo {
-  display: block;
-}
-
-/* Wear on the mat: fine grain, then blotchy discolouration and darker edges. */
-.hero::before,
-.hero::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-}
-
-.hero::before {
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-  background-size: 260px 260px;
-  mix-blend-mode: overlay;
-  opacity: 0.55;
-}
-
-.hero::after {
-  background:
-    radial-gradient(115% 95% at 42% 45%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.3) 100%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
-  background-size: auto, 700px 700px;
-  mix-blend-mode: multiply;
-  opacity: 0.7;
-}
-
-.hero-inner {
-  position: relative;
-  z-index: 2;
-  min-height: inherit;
 }
 
 /* ====== Section ====== */
@@ -1330,15 +953,18 @@ footer::before {
 
 /* App-store / Play-store style screenshot strip */
 .project-screens {
+  position: relative;
   margin-top: 64px;
   margin-left: calc(-1 * var(--pad));
   margin-right: calc(-1 * var(--pad));
   padding: 4px 0;
 }
+/* Centred carousel: 50% side padding lets the first and last card sit in the middle. */
 .screens-track {
   display: flex;
+  align-items: center;
   gap: 16px;
-  padding: 0 var(--pad);
+  padding: 0 50%;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
@@ -1349,16 +975,24 @@ footer::before {
   flex: 0 0 auto;
   height: clamp(280px, 42vw, 480px);
   width: auto;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: zoom-in;
   border-radius: var(--radius-lg);
   background: var(--bg-1);
   border: 1px solid var(--line-2);
   overflow: hidden;
-  scroll-snap-align: start;
+  scroll-snap-align: center;
   position: relative;
-  transition: transform 350ms var(--ease), border-color 250ms var(--ease);
+  opacity: 0.45;
+  transform: scale(0.94);
+  transition: transform 450ms var(--ease), opacity 450ms var(--ease), border-color 250ms var(--ease);
   will-change: transform;
 }
-.screen-card:hover { border-color: var(--line-3); transform: translateY(-2px); }
+.screen-card[data-active] { opacity: 1; transform: none; }
+.screen-card:hover { border-color: var(--line-3); opacity: 0.7; }
+.screen-card[data-active]:hover { opacity: 1; transform: translateY(-2px); }
 .screen-card img {
   height: 100%;
   width: auto;
@@ -1378,6 +1012,180 @@ footer::before {
 .screen-card:hover::after { opacity: 1; }
 @media (max-width: 640px) {
   .screen-card { height: clamp(220px, 56vw, 320px); }
+}
+
+/* Screenshot lightbox (app/projects/[slug]/ScreensGallery.tsx).
+   Nothing OS flavour: circular outline buttons, arrows drawn as dots, dot-matrix counter. */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1050; /* above the custom scrollbar (1000), below the loader (1100) */
+  display: grid;
+  place-items: center;
+  padding: 72px clamp(16px, 8vw, 120px);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(18px) saturate(1.1);
+  -webkit-backdrop-filter: blur(18px) saturate(1.1);
+  animation: lb-in 220ms var(--ease) both;
+  cursor: zoom-out;
+}
+:root[data-lightbox] .scrollbar { opacity: 0; pointer-events: none; }
+@keyframes lb-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.lb-figure {
+  --lb-slide: 420ms;
+  --lb-shift: 56px; /* how far an image travels when stepping */
+  margin: 0;
+  max-width: 100%;
+  max-height: 100%;
+  display: grid;
+  place-items: center;
+  cursor: default;
+  animation: lb-pop 320ms var(--ease) both;
+}
+@keyframes lb-pop {
+  from { opacity: 0; transform: scale(0.96) translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+/* Stepping: both images share the same grid cell; the old one slides out the way
+   you are moving and the new one follows it in. data-dir flips the direction. */
+.lb-img { grid-area: 1 / 1; }
+.lb-img-in { animation: lb-slide-in var(--lb-slide) cubic-bezier(0.22, 1, 0.36, 1) both; }
+.lb-img-out {
+  pointer-events: none;
+  animation: lb-slide-out var(--lb-slide) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.lb-figure[data-dir="-1"] { --lb-shift: -56px; }
+@keyframes lb-slide-in {
+  from { opacity: 0; transform: translateX(var(--lb-shift)) scale(0.97); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes lb-slide-out {
+  from { opacity: 1; transform: none; filter: none; }
+  to { opacity: 0; transform: translateX(calc(-1 * var(--lb-shift))) scale(0.97); filter: blur(6px); }
+}
+.lb-figure img {
+  display: block;
+  max-width: min(100%, 1400px);
+  max-height: calc(100vh - 144px);
+  max-height: calc(100dvh - 144px);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line-2);
+  background: var(--bg-1);
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.45);
+}
+/* Shared circular dot-matrix button (strip arrows, lightbox controls, next-project arrow) */
+.dot-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--line-3);
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  color: var(--fg);
+  cursor: pointer;
+  transition: border-color 200ms var(--ease), background 200ms var(--ease), color 200ms var(--ease),
+    opacity 200ms var(--ease), transform 200ms var(--ease);
+}
+.dot-btn svg { width: 22px; height: 22px; display: block; }
+.dot-btn:hover { border-color: var(--fg); background: var(--bg); }
+.dot-btn:active { transform: scale(0.92); }
+.dot-btn:focus-visible { outline: 1px dotted var(--fg); outline-offset: 4px; }
+.dot-btn:disabled { opacity: 0.3; cursor: default; }
+.dot-btn:disabled:hover { border-color: var(--line-3); background: color-mix(in srgb, var(--bg) 70%, transparent); }
+.dot-btn:disabled:active { transform: none; }
+
+/* Strip arrows sit on the centred image: --active-w (its width, set from JS) puts the
+   previous arrow just inside its left edge and the next arrow just inside its right edge. */
+.project-screens { --active-w: 0px; --arrow-inset: 14px; }
+.screens-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  width: 48px;
+  height: 48px;
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: left 450ms var(--ease), right 450ms var(--ease), border-color 200ms var(--ease),
+    background 200ms var(--ease), opacity 200ms var(--ease);
+}
+.screens-arrow:active { transform: translateY(-50%) scale(0.92); }
+.screens-arrow:disabled:active { transform: translateY(-50%); }
+.screens-prev { left: calc(50% - var(--active-w) / 2 + var(--arrow-inset)); }
+.screens-next { right: calc(50% - var(--active-w) / 2 + var(--arrow-inset)); }
+@media (max-width: 640px) {
+  .project-screens { --arrow-inset: 10px; }
+  .screens-arrow { width: 40px; height: 40px; }
+  .screens-arrow svg { width: 20px; height: 20px; }
+}
+
+.lb-btn { position: absolute; width: 52px; height: 52px; }
+.lb-btn svg { width: 26px; height: 26px; }
+.lb-prev { left: clamp(12px, 3vw, 40px); top: 50%; transform: translateY(-50%); }
+.lb-next { right: clamp(12px, 3vw, 40px); top: 50%; transform: translateY(-50%); }
+.lb-prev:active { transform: translateY(-50%) scale(0.92); }
+.lb-next:active { transform: translateY(-50%) scale(0.92); }
+.lb-close { top: 20px; right: 20px; width: 44px; height: 44px; }
+.lb-close svg { width: 22px; height: 22px; }
+.lb-counter {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  color: var(--fg-dim);
+  cursor: default;
+}
+.lb-counter-n {
+  display: inline-block;
+  animation: lb-tick 320ms var(--ease) both;
+}
+.lb-counter[data-dir="-1"] .lb-counter-n { animation-name: lb-tick-rev; }
+@keyframes lb-tick {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes lb-tick-rev {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lb-img-in, .lb-img-out, .lb-counter-n, .lb-figure, .lightbox { animation-duration: 1ms; }
+}
+.lb-counter-dots {
+  width: 22px;
+  height: 2px;
+  background-image: radial-gradient(circle, var(--fg-muted) 1px, transparent 1.2px);
+  background-size: 5px 2px;
+  background-repeat: repeat-x;
+}
+@media (max-width: 640px) {
+  .lightbox { padding: 64px 12px 72px; }
+  .lb-figure img { max-height: calc(100dvh - 136px); }
+  .lb-btn { width: 44px; height: 44px; }
+  .lb-btn svg { width: 22px; height: 22px; }
+  .lb-prev { left: 10px; top: auto; bottom: 16px; transform: none; }
+  .lb-next { right: 10px; top: auto; bottom: 16px; transform: none; }
+  .lb-prev:active, .lb-next:active { transform: scale(0.92); }
 }
 
 .project-body-grid {
@@ -1462,15 +1270,8 @@ footer::before {
   font-weight: 500;
   letter-spacing: -0.025em;
 }
-.next-project .np-arrow {
-  width: 44px; height: 44px;
-  border-radius: var(--radius);
-  background: var(--fg);
-  color: var(--bg);
-  display: flex; align-items: center; justify-content: center;
-  flex-shrink: 0;
-}
-.next-project .np-arrow svg { width: 18px; height: 18px; }
+.next-project .np-arrow { width: 48px; height: 48px; flex-shrink: 0; }
+.next-project a:hover .np-arrow { border-color: var(--fg); background: var(--fg); color: var(--bg); }
 
 
 /* ====== NESS hover: radar sweep ====== */
@@ -1824,7 +1625,7 @@ body::-webkit-scrollbar {
   animation: loader-out 460ms var(--ease) both;
   pointer-events: none;
 }
-/* Page-load gate: the backdrop must cover the desk from the very first paint, so no fade-in
+/* Page-load gate: the backdrop must cover the page from the very first paint, so no fade-in
    (the fade-in stays for the nav preview). The inner content still rises in. */
 .loader[data-instant]:not([data-closing]) {
   animation: none;

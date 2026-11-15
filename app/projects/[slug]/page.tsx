@@ -10,6 +10,8 @@ import {
   type Section,
 } from '../projects-data';
 import RevealOnScroll from './RevealOnScroll';
+import ScreensGallery from './ScreensGallery';
+import { DotArrow } from './dot-icons';
 import ThemeToggle from '../../theme-toggle';
 
 export function generateStaticParams() {
@@ -114,14 +116,7 @@ export default async function ProjectPage({
 
           {project.page.screens && project.page.screens.length > 0 && (
             <div className="project-screens reveal">
-              <div className="screens-track">
-                {project.page.screens.map((s, i) => (
-                  <a key={i} className="screen-card" href={s.src} target="_blank" rel="noopener noreferrer">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={s.src} alt={s.alt} loading="lazy" />
-                  </a>
-                ))}
-              </div>
+              <ScreensGallery screens={project.page.screens} />
             </div>
           )}
         </div>
@@ -146,11 +141,8 @@ export default async function ProjectPage({
                 <div className="np-label">Next project</div>
                 <div className="np-title">{next.title}</div>
               </div>
-              <div className="np-arrow">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                  <path d="M5 12h14" />
-                  <path d="m12 5 7 7-7 7" />
-                </svg>
+              <div className="np-arrow dot-btn">
+                <DotArrow />
               </div>
             </Link>
           </div>

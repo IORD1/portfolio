@@ -11,10 +11,9 @@ import { BLOOM_EVENT, FLOWER, FLOWERS } from './loader-config';
  * (light/dark) via the CSS tokens in globals.css (`.loader*`).
  *
  * Two ways in:
- *  - `DeskLoadingGate` shows it on page load until the desk assets (cutting mat,
- *    3D plant, 3D lamp) have rendered their first frame, and then until flower
+ *  - `PageLoadingGate` shows it on page load for a short minimum time and then until flower
  *    `FLOWER.gateFlower` (the third) is at full bloom, so the relay is never cut off mid-bud.
- *    Its overlay is opaque from the very first paint (no fade-in), so the desk never shows through.
+ *    Its overlay is opaque from the very first paint (no fade-in), so the page never shows through.
  *  - `LoadingScreenButton` (nav) opens it on demand for previewing.
  *
  * Dev tuning: open the page with `?tune=1` (dev builds only) for a "Loader tuner"
@@ -24,7 +23,7 @@ import { BLOOM_EVENT, FLOWER, FLOWERS } from './loader-config';
 
 /* ---------- Flower bloom (frame animation) ---------- */
 
-const frameSrc = (id: string, k: number) => `/desk/flower/${id}/step-${String(k + 1).padStart(2, '0')}.webp`;
+const frameSrc = (id: string, k: number) => `/flower/${id}/step-${String(k + 1).padStart(2, '0')}.webp`;
 
 /** All flowers, stepped by one shared clock (see FLOWER in loader-config.ts). */
 function LoaderFlowers() {
@@ -185,7 +184,7 @@ export function LoadingScreen({
           <LoaderFlowers />
         </div>
         <div className="loader-bar" aria-hidden="true"><span /></div>
-        <div className="loader-caption">Setting up the desk</div>
+        <div className="loader-caption">Setting things up</div>
       </div>
       {dismissible && <div className="loader-hint">click anywhere or press Esc to dismiss</div>}
       {tune && <LoaderTuner onDismiss={onClose} />}
@@ -195,44 +194,32 @@ export function LoadingScreen({
 
 /* ---------- Page-load gate ---------- */
 
-/** Selectors of the desk assets the gate waits for. The 3D hosts set data-loaded="1"
- *  after their first rendered frame (desk-plant-three / desk-lamp-three). */
-const MAT_SEL = '.desk .mat-svg';
-const GL_SEL = '.desk .desk-plant, .desk .desk-lamp';
-
 /** Shortest time the overlay stays up, so a warm cache doesn't produce a flash. */
 const MIN_SHOW_MS = 700;
-/** Give up waiting after this long (no WebGL, blocked asset, ...) and reveal the page. */
-const MAX_WAIT_MS = 15000;
-/** Once the assets are in, give up waiting for the gate flower's bloom after this long. */
+/** Give up waiting for the gate flower's bloom after this long and reveal the page. */
 const MAX_BLOOM_WAIT_MS = 8000;
-
-function deskAssetsReady(): boolean {
-  const mat = document.querySelector<HTMLImageElement>(MAT_SEL);
-  if (mat && !mat.complete) return false;
-  const hosts = document.querySelectorAll<HTMLElement>(GL_SEL);
-  for (const h of hosts) if (h.dataset.loaded !== '1') return false;
-  return true;
-}
+/** Set once the gate has been shown in this page load (see PageLoadingGate). */
+let gateShown = false;
 
 /**
  * Renders the loading screen from the first (server) paint, opaque straight away, and hides
- * it once the desk's assets are in and flower `FLOWER.gateFlower` is at full bloom (so the
- * reveal lands on a bloom, never mid-relay). If the assets take longer, the relay keeps
- * cycling and the reveal lands on that flower's next bloom. Place it once on the homepage.
+ * it after the minimum show time once flower `FLOWER.gateFlower` is at full bloom (so the
+ * reveal lands on a bloom, never mid-relay). Place it once on the homepage.
  */
-export function DeskLoadingGate() {
-  const [open, setOpen] = useState(true);
+export function PageLoadingGate() {
+  // Show once per page load. The flag lives in module scope, so it survives client-side
+  // navigation (project page -> "All projects") but resets on a full reload. On the server
+  // and the first hydration it is false, so the overlay is still in the first paint.
+  const [open, setOpen] = useState(() => !gateShown);
   const close = useCallback(() => setOpen(false), []);
 
   useEffect(() => {
+    if (gateShown) return;
+    gateShown = true;
     // Tuning mode: stay open so the loader can be styled; the panel's "Dismiss" closes it.
     if (process.env.NODE_ENV === 'development' && new URLSearchParams(location.search).has('tune')) return;
 
-    const t0 = performance.now();
-    let done = false;
     let closed = false;
-    let minTimer: ReturnType<typeof setTimeout> | undefined;
     let bloomTimer: ReturnType<typeof setTimeout> | undefined;
 
     const reveal = () => {
@@ -241,42 +228,17 @@ export function DeskLoadingGate() {
       document.removeEventListener(BLOOM_EVENT, reveal);
       setOpen(false);
     };
-    // Assets are in: wait out the minimum show time, then for the gate flower's bloom
+    // Wait out the minimum show time, then for the gate flower's bloom
     // (reveal at once if it is showing its bloom frame right now).
-    const finish = () => {
-      if (done) return;
-      done = true;
-      const wait = Math.max(0, MIN_SHOW_MS - (performance.now() - t0));
-      minTimer = setTimeout(() => {
-        if (FLOWER.bloomed || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return reveal();
-        document.addEventListener(BLOOM_EVENT, reveal);
-        bloomTimer = setTimeout(reveal, MAX_BLOOM_WAIT_MS);
-      }, wait);
-    };
-    const check = () => {
-      if (deskAssetsReady()) finish();
-    };
-
-    // 3D hosts flip data-loaded when their first frame renders.
-    const mo = new MutationObserver(check);
-    const desk = document.querySelector('.desk');
-    if (desk) mo.observe(desk, { subtree: true, attributes: true, attributeFilter: ['data-loaded'] });
-
-    // The mat is a plain <img>.
-    const mat = document.querySelector<HTMLImageElement>(MAT_SEL);
-    mat?.addEventListener('load', check);
-    mat?.addEventListener('error', check);
-
-    const safety = setTimeout(reveal, MAX_WAIT_MS);
-    check();
+    const minTimer = setTimeout(() => {
+      if (FLOWER.bloomed || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return reveal();
+      document.addEventListener(BLOOM_EVENT, reveal);
+      bloomTimer = setTimeout(reveal, MAX_BLOOM_WAIT_MS);
+    }, MIN_SHOW_MS);
 
     return () => {
-      mo.disconnect();
-      mat?.removeEventListener('load', check);
-      mat?.removeEventListener('error', check);
       document.removeEventListener(BLOOM_EVENT, reveal);
-      clearTimeout(safety);
-      if (minTimer) clearTimeout(minTimer);
+      clearTimeout(minTimer);
       if (bloomTimer) clearTimeout(bloomTimer);
     };
   }, []);
