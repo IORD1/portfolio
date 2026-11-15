@@ -56,6 +56,8 @@ export default async function ProjectPage({
           <Link href="/#work">Work</Link>
           <Link href="/#stack">Stack</Link>
           <Link href="/#journey">Journey</Link>
+          {/* The garden is not announced yet: its link shows in development only. The page itself is at /garden. */}
+          {process.env.NODE_ENV !== 'production' && <Link href="/garden">Garden</Link>}
         </div>
         <div className="nav-cta">
           <ThemeToggle />

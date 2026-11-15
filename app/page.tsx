@@ -184,6 +184,8 @@ export default function Home() {
           <a href="#work">Projects</a>
           <a href="#stack">Toolbox</a>
           <a href="#journey">Quest log</a>
+          {/* The garden is not announced yet: its link shows in development only. The page itself is at /garden. */}
+          {process.env.NODE_ENV !== 'production' && <Link href="/garden">Garden</Link>}
         </div>
         <div className="nav-cta">
           <LoadingScreenButton />
