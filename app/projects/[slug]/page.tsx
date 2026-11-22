@@ -12,7 +12,9 @@ import {
 import RevealOnScroll from './RevealOnScroll';
 import ScreensGallery from './ScreensGallery';
 import { DotArrow } from './dot-icons';
-import ThemeToggle from '../../theme-toggle';
+import FigureStage from './FigureStage';
+import { SiteFooter, SiteHeader } from '../../chrome';
+import { figuresOf } from '../figures';
 
 export function generateStaticParams() {
   return projectsWithPages().map((p) => ({ slug: p.slug }));
@@ -42,50 +44,21 @@ export default async function ProjectPage({
   if (!project?.page) notFound();
   const next = getNextSelected(slug);
   const sections = project.page.sections;
+  const figs = figuresOf(slug);
   const lastSectionIdx = sections.length - 1;
 
   return (
     <>
       <RevealOnScroll />
 
-      <nav className="nav">
-        <Link href="/" className="nav-name">
-          Prathmesh Ingole
-        </Link>
-        <div className="nav-links">
-          <Link href="/#work">Work</Link>
-          <Link href="/#stack">Stack</Link>
-          <Link href="/#journey">Journey</Link>
-          {/* The garden is not announced yet: its link shows in development only. The page itself is at /garden. */}
-          {process.env.NODE_ENV !== 'production' && <Link href="/garden">Garden</Link>}
-        </div>
-        <div className="nav-cta">
-          <ThemeToggle />
-          <a href="/Prathmesh_Ingole_Resume.pdf" className="btn btn-ghost" download>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              <path d="M12 3v12" />
-              <path d="m7 10 5 5 5-5" />
-              <path d="M5 21h14" />
-            </svg>
-            Resume
-          </a>
-          <a href="mailto:pratham111ingole@gmail.com" className="btn btn-primary">
-            Email me
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              <path d="M7 17 17 7" />
-              <path d="M8 7h9v9" />
-            </svg>
-          </a>
-        </div>
-      </nav>
+      <div className="site is-page">
+      <SiteHeader />
 
+      <main>
       <header className="project-hero">
         <div className="wrap">
           <Link href="/#work" className="back-link reveal">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              <path d="m15 18-6-6 6-6" />
-            </svg>
-            All projects
+            <span aria-hidden="true">←</span> All work
           </Link>
           <h1 className="project-hero-title reveal">
             {project.page.title.map((line, i) => (
@@ -115,6 +88,12 @@ export default async function ProjectPage({
               <div className="m-val">{project.page.meta.status}</div>
             </div>
           </div>
+
+          {figs.length > 0 && (
+            <div className="project-figure reveal">
+              <FigureStage name={project.navTitle ?? project.name} figs={figs} />
+            </div>
+          )}
 
           {project.page.screens && project.page.screens.length > 0 && (
             <div className="project-screens reveal">
@@ -150,6 +129,10 @@ export default async function ProjectPage({
           </div>
         </section>
       )}
+      </main>
+
+      <SiteFooter />
+      </div>
     </>
   );
 }

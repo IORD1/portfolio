@@ -1,7 +1,7 @@
 # Portfolio (Next.js 16, App Router)
 
-Personal portfolio for Prathmesh Ingole. Plain CSS in `app/globals.css`, light/dark theme
-via `data-theme` on `<html>`.
+Personal portfolio for Prathmesh Ingole. Plain CSS: tokens, loader, garden and project-page base in
+`app/globals.css`, the site's look in `app/site.css`. Light/dark theme via `data-theme` on `<html>`.
 
 ## Working rules
 - The dev server is usually already running on port 3000. Check before starting another.
@@ -12,19 +12,39 @@ via `data-theme` on `<html>`.
 - `npx tsc --noEmit` and `npx next build` must stay clean: Vercel runs the build with type checking.
 - Node: `engines.node` in `package.json` (24.x) is what Vercel uses; keep it on a supported major.
 
-## Homepage hero
-`.hero` in `app/page.tsx` is intentionally empty: it fills the rest of the first screen under the
-nav (`.fold`). The former top-down desk scene (3D plant and lamp, cutting mat, CSS sun shadows)
-was removed because it was GPU-bound on integrated graphics; see git history before this change
-if any of it is wanted back.
+## Look
+One ink on one paper, after jumyounglee.com: everything written is one colour (`--fg`) on one tinted
+ground (`--bg`), in one bold face (Anek Latin) at three sizes (`--small`, `--mid`, `--big` in `app/site.css`).
+All other tones are mixed from those two in `app/globals.css`, so the loader and the garden follow.
+The colour on a page comes only from the project tiles. No toolbox and no school/job timeline: the user
+asked for both to be left out.
+- `app/chrome.tsx`: `SiteHeader` (name mark, the sections as one comma-separated line, the email) and
+  `SiteFooter`. The theme toggle is the word "Dark"/"Light" in that line; the loader preview is in the footer.
+- Homepage (`app/page.tsx`): the introduction at statement size, then "Selected work" and "More projects" as
+  loose rows on a twelve-column grid. `SPAN` there sets each tile's width and the layout order.
+- `app/projects/figures.ts`: per project, its anatomy figures with the flat colour each is printed on
+  (`ground`), what its homepage tile shows (`covers`: a real screenshot or the figure) and its one line
+  (`lines`). A project with neither screenshot nor figure is listed as text only.
+- `app/figure-tile.tsx`: an anatomy figure (`anatomy/`, recordings in `public/projects/<base>-light.{png,mp4}`)
+  multiplied onto its `ground`, so the white card takes the colour. The recording loads and loops once the
+  tile is half on screen and pauses off screen. Only the light recordings are used; the dark ones stay on disk.
+- The earlier looks (the top-down desk scene, then the grey "page as a plate" frame with a hero wall) are gone;
+  the desk scene is in git history, the plate theme was never committed.
 
 ## Loading screen
 `app/loading-screen.tsx`: full-screen overlay (theme-aware) with the shining name logo and
 paper flowers blooming frame by frame, one after another (`public/flower/<set>/step-NN.webp`,
 sets listed in `FLOWERS` in `app/loader-config.ts`). `PageLoadingGate` shows it (opaque from
 the first paint, no fade-in) for a short minimum time and until flower `FLOWER.gateFlower` (3)
-is at full bloom; the nav ◌ button previews it.
+is at full bloom; the ◌ button in the homepage footer previews it.
 Dev tuner for it (flower size/position/timing, logo scale, shine): `app/loader-tuner.tsx`,
 opt-in via `?tune=1` in the URL in dev builds, panel bottom-left. Hard-code pasted configs into
 `--flower<n>-*` / `--loader-*` on `:root` in `app/globals.css` and `FLOWER` in `app/loader-config.ts`
 (the tuner's "Copy config" JSON keys map 1:1 onto those names).
+
+## Garden
+`/garden`: the flower builder (`app/garden/GardenClient.tsx`) and, below it, the planted flowers
+as a scroll-driven walk (`app/garden/GardenWalk.tsx`): flowers stand on the top of a big wheel,
+come over its far edge small, reach full size (200px) at the front and dissolve into pixels as
+the visitor passes. Flat elements with one transform per frame, no WebGL; camera and dissolve
+constants are at the top of the file. Dev only: `/garden?demo=70` fills it with random flowers.

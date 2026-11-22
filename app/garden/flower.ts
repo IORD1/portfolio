@@ -18,6 +18,7 @@ export type FlowerSpec = {
   bend: number; // how far the stem bows sideways (negative = left)
   leaves: number;
   leafSize: number;
+  leafShape: number; // index into LEAF_SHAPES
 };
 
 export type SpecKey = keyof FlowerSpec;
@@ -47,10 +48,21 @@ export const CENTER_STYLES: { name: string; src?: string }[] = [
   { name: 'Rolled', src: '/garden/center-rolled.webp' },
 ];
 
-/** Petal types: `src` is the white paper petal photo (paper renderer), `tip` how pointed the drawn stand-in is (0 round .. 1 sharp). */
+/** Petal types: `src` is the white paper petal photo (paper renderer), `tip` how pointed the drawn stand-in is (0 round .. 1 sharp), `width` how wide this type is drawn relative to the petal width setting. */
 export const PETAL_SHAPES = [
-  { name: 'Round', src: '/garden/petal-round.webp', tip: 0.15 },
-  { name: 'Pointed', src: '/garden/petal-pointed.webp', tip: 0.95 },
+  { name: 'Round', src: '/garden/petal-round.webp', tip: 0.15, width: 1 },
+  { name: 'Pointed', src: '/garden/petal-pointed.webp', tip: 0.95, width: 1 },
+  { name: 'Narrow', src: '/garden/petal-narrow.webp', tip: 0.4, width: 0.5 },
+  { name: 'Heart', src: '/garden/petal-heart.webp', tip: 0.05, width: 1.05 },
+  { name: 'Fan', src: '/garden/petal-fan.webp', tip: 0, width: 1.15 },
+];
+
+/** Leaf types: `src` is the white paper leaf photo (base at the bottom centre, tip at the top), `aspect` its width / length. */
+export const LEAF_SHAPES = [
+  { name: 'Classic', src: '/garden/leaf.webp', aspect: 0.54 },
+  { name: 'Serrated', src: '/garden/leaf-serrated.webp', aspect: 0.51 },
+  { name: 'Round', src: '/garden/leaf-round.webp', aspect: 0.8 },
+  { name: 'Blade', src: '/garden/leaf-blade.webp', aspect: 0.3 },
 ];
 
 export const RANGES: Record<SpecKey, { min: number; max: number }> = {
@@ -67,6 +79,7 @@ export const RANGES: Record<SpecKey, { min: number; max: number }> = {
   bend: { min: -24, max: 24 },
   leaves: { min: 0, max: 4 },
   leafSize: { min: 12, max: 30 },
+  leafShape: { min: 0, max: LEAF_SHAPES.length - 1 },
 };
 
 export const DEFAULT_SPEC: FlowerSpec = {
@@ -83,6 +96,7 @@ export const DEFAULT_SPEC: FlowerSpec = {
   bend: 8,
   leaves: 2,
   leafSize: 22,
+  leafShape: 0,
 };
 
 /** Clamp every field into its range (whole numbers); anything missing or not a number gets the default. */
@@ -113,6 +127,7 @@ export function randomSpec(rand: () => number = Math.random): FlowerSpec {
     bend: pick('bend', -16, 16),
     leaves: pick('leaves', 1, 3),
     leafSize: pick('leafSize', 16, 28),
+    leafShape: pick('leafShape'),
   };
 }
 

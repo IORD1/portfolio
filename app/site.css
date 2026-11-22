@@ -1,0 +1,498 @@
+/* ====== The site: one ink on one paper ======
+   Everything written is one colour (--fg) on one tinted ground (--bg), in one bold face at three
+   sizes. The colour on the page comes from the project tiles: screenshots as they are, and the
+   anatomy figures printed on flat grounds (app/figure-tile.tsx). Tokens are in globals.css. */
+
+:root {
+  --pad: clamp(16px, 1.8vw, 28px);
+  --gap: clamp(10px, 0.9vw, 14px);
+  /* The custom scrollbar (app/scrollbar.tsx) covers this much of the right edge. */
+  --sb: 4mm;
+  --small: clamp(15px, 1.26vw, 20px);
+  --mid: clamp(19px, 1.62vw, 27px);
+  --big: clamp(27px, 2.72vw, 46px);
+  --faint: color-mix(in oklab, var(--fg) 30%, var(--bg));
+}
+
+html,
+body {
+  font-feature-settings: normal;
+}
+
+:root[data-theme='light'] .only-dark,
+:root:not([data-theme='light']) .only-light {
+  display: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.site {
+  padding: 0 calc(var(--pad) + var(--sb)) 0 var(--pad);
+  font-weight: 700;
+  font-size: var(--small);
+  line-height: 1.18;
+  letter-spacing: -0.012em;
+  color: var(--fg);
+}
+.site a,
+.site button {
+  transition: color 160ms var(--ease);
+}
+.site :focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* A line of links read as a sentence: "Work, More projects, Résumé". */
+.commas > * {
+  /* A link never breaks inside itself; the line breaks between links. */
+  display: inline-block;
+}
+.commas > *:not(:last-child)::after {
+  content: ', ';
+  white-space: pre;
+}
+
+/* The statement size: the introduction, the section line, the closing question. */
+.say {
+  max-width: 25em;
+  font-size: var(--big);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.034em;
+  text-wrap: pretty;
+}
+.say + .say {
+  margin-top: 0.62em;
+}
+.say a:hover {
+  color: var(--fg-dim);
+}
+
+/* ====== Header ====== */
+.head {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gap);
+  align-items: start;
+  padding-top: clamp(18px, 1.9vw, 30px);
+  color: var(--fg-dim);
+}
+/* The name mark (public/name-logo.svg) as a mask, so it takes the ink. */
+.head-mark {
+  grid-column: 1 / span 4;
+  width: clamp(104px, 9.6vw, 156px);
+  aspect-ratio: 772 / 421;
+  margin: -0.5% 0 0 -0.6%;
+  background: var(--fg);
+  -webkit-mask: url('/name-logo.svg') left top / contain no-repeat;
+  mask: url('/name-logo.svg') left top / contain no-repeat;
+}
+.head-nav {
+  grid-column: 6 / span 4;
+}
+.head-mail {
+  grid-column: 10 / span 3;
+}
+.head a:hover,
+.head button:hover,
+.head [aria-current='page'] {
+  color: var(--fg);
+}
+.theme-toggle,
+.loader-trigger {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+
+/* ====== Introduction ====== */
+.intro {
+  padding: clamp(72px, 9.4vw, 168px) 0 clamp(64px, 7.4vw, 124px);
+}
+
+/* ====== A section: a hairline, the section line, the tiles ====== */
+.block {
+  padding: 0;
+  border-top: 1px solid var(--fg);
+}
+.block + .block {
+  margin-top: clamp(88px, 10vw, 168px);
+}
+.tabs {
+  padding: 0.74em 0 1.08em;
+  font-size: var(--big);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.034em;
+  /* An anchor jump lands with the hairline at the top of the window. */
+  scroll-margin-top: 0;
+}
+.tabs a {
+  color: var(--faint);
+}
+.tabs a:hover {
+  color: var(--fg-dim);
+}
+
+.works {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gap);
+  row-gap: clamp(52px, 5.6vw, 96px);
+  align-items: start;
+}
+
+/* ====== A project: picture, name, one line ====== */
+.work {
+  grid-column: span var(--span, 4);
+  display: block;
+  min-width: 0;
+}
+.work-art {
+  display: block;
+  margin-bottom: 0.68em;
+  overflow: hidden;
+  border-radius: 5px;
+  background: var(--bg-2);
+}
+.work-art picture {
+  display: block;
+}
+.work-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.work-name {
+  display: block;
+  color: var(--fg-dim);
+}
+.work-line {
+  display: block;
+  max-width: 21em;
+  margin-top: 0.1em;
+  font-size: var(--mid);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  text-wrap: pretty;
+}
+a.work:hover .work-line {
+  text-decoration: underline;
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.14em;
+}
+/* The note that closes the selected work: the last cell of the last row. */
+.work.is-last {
+  grid-column: span 3;
+}
+/* Projects with no picture yet: a plain list in two columns beside the pictured ones. */
+.others {
+  grid-column: span 8;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(20px, 2vw, 32px) var(--gap);
+}
+.others > .work {
+  grid-column: auto;
+}
+
+/* ====== An anatomy figure printed on a colour (app/figure-tile.tsx) ====== */
+.figure {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 5px;
+  /* The multiply below is against this element's colour, not the page. */
+  isolation: isolate;
+}
+/* Poster and recording as one layer, multiplied onto the ground. Scaled up a touch so the
+   hairline frame baked into the recordings falls outside the tile. */
+.figure-ink {
+  position: absolute;
+  inset: 0;
+  scale: 1.022;
+  mix-blend-mode: multiply;
+}
+.figure-ink > img,
+.figure-ink > video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.figure-ink > video {
+  opacity: 0;
+}
+.figure-ink > video[data-on] {
+  opacity: 1;
+}
+.figure-again {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  cursor: pointer;
+}
+
+/* ====== Footer ====== */
+.foot {
+  margin-top: clamp(96px, 11vw, 190px);
+  padding: clamp(22px, 2.2vw, 36px) 0 clamp(22px, 2.2vw, 36px);
+  border-top: 1px solid var(--fg);
+}
+.foot-row {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gap);
+  align-items: end;
+  margin-top: clamp(72px, 9vw, 150px);
+  color: var(--fg-dim);
+}
+.foot-row > nav {
+  grid-column: 1 / span 6;
+}
+.foot-row a:hover,
+.foot-row button:hover {
+  color: var(--fg);
+}
+.foot-note {
+  grid-column: 10 / span 3;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+}
+.loader-trigger {
+  display: inline-flex;
+  width: 1em;
+  height: 1em;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.loader-trigger svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ====== Project page (app/projects/[slug]) ====== */
+.site.is-page .wrap {
+  --pad: 0px;
+  max-width: none;
+  padding: 0;
+}
+.site.is-page .project-hero {
+  padding: clamp(56px, 7vw, 124px) 0 clamp(48px, 5vw, 84px);
+  border-bottom: 0;
+}
+.site .back-link {
+  margin-bottom: 1.5em;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  font-size: var(--small);
+  color: var(--fg-dim);
+}
+.site .back-link:hover {
+  color: var(--fg);
+}
+.site .project-hero-title {
+  max-width: 13em;
+  font-size: clamp(42px, 6.4vw, 108px);
+  font-weight: 800;
+  line-height: 0.88;
+  letter-spacing: -0.046em;
+}
+.site .project-hero-sub {
+  max-width: 33em;
+  margin-top: 1.1em;
+  font-size: var(--mid);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--fg);
+  text-wrap: pretty;
+}
+.site .project-meta-row {
+  margin-top: clamp(40px, 4.4vw, 72px);
+  padding-top: 0.8em;
+  gap: var(--gap);
+  border-top: 1px solid var(--fg);
+}
+.site .project-meta-row .m-label {
+  margin-bottom: 0;
+  font-size: var(--small);
+  letter-spacing: inherit;
+  text-transform: none;
+  color: var(--fg-dim);
+}
+.site .project-meta-row .m-val {
+  font-size: var(--small);
+  font-weight: 700;
+  line-height: 1.18;
+}
+.site .project-figure {
+  margin-top: clamp(40px, 4.4vw, 72px);
+}
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7em;
+  /* Wide, but never taller than the window it is read in. */
+  width: min(100%, 104vh);
+}
+.stage-picks {
+  color: var(--fg);
+}
+.stage-picks button[aria-pressed='false'] {
+  color: var(--faint);
+}
+.stage-picks button[aria-pressed='false']:hover {
+  color: var(--fg-dim);
+}
+.stage-note {
+  color: var(--fg-dim);
+}
+.site .project-body-grid {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gap);
+  row-gap: 1.2em;
+  padding: clamp(22px, 2.2vw, 36px) 0 clamp(56px, 6vw, 104px);
+  border-top: 1px solid var(--fg);
+}
+.site .project-body-grid h3 {
+  grid-column: 1 / span 4;
+  top: clamp(22px, 2.2vw, 36px);
+  font-size: var(--mid);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  text-transform: none;
+  color: var(--fg);
+}
+.site .project-body-grid .content {
+  grid-column: 5 / span 7;
+}
+.site .project-body-grid .content p,
+.site .project-body-grid .content li {
+  font-size: clamp(17px, 1.4vw, 22px);
+  font-weight: 500;
+  line-height: 1.34;
+  letter-spacing: -0.014em;
+  color: var(--fg);
+}
+.site .project-body-grid .content p {
+  margin-bottom: 0.9em;
+}
+.site .project-body-grid .content li {
+  padding: 0.55em 0;
+  border-bottom-color: var(--line-3);
+}
+.site .project-body-grid .content li::before {
+  margin-top: 0.5em;
+  border-radius: 50%;
+  background: var(--fg);
+}
+.site .next-project {
+  padding: 0;
+  border-top: 1px solid var(--fg);
+}
+.site .next-project a,
+.site .next-project a:hover {
+  padding: clamp(22px, 2.2vw, 36px) 0 0;
+  border-radius: 0;
+  background: none;
+}
+.site .next-project .np-label {
+  margin-bottom: 0.2em;
+  font-size: var(--small);
+  letter-spacing: inherit;
+  text-transform: none;
+  color: var(--fg-dim);
+}
+.site .next-project .np-title {
+  font-size: var(--big);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.034em;
+}
+.site .next-project a:hover .np-title {
+  text-decoration: underline;
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.12em;
+}
+
+/* ====== Narrower screens ====== */
+@media (max-width: 1000px) {
+  .head-nav {
+    grid-column: 5 / span 4;
+  }
+  .head-mail {
+    grid-column: 9 / span 4;
+  }
+  .work {
+    grid-column: span 6;
+  }
+  .work.is-wide {
+    grid-column: 1 / -1;
+  }
+  .work.is-last,
+  .others {
+    grid-column: span 6;
+  }
+  .site .project-body-grid h3,
+  .site .project-body-grid .content {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 700px) {
+  .head {
+    row-gap: 2px;
+  }
+  .head-mark {
+    grid-column: 1 / span 4;
+    grid-row: 1 / span 2;
+  }
+  .head-nav,
+  .head-mail {
+    grid-column: 5 / -1;
+  }
+  .say {
+    line-height: 1;
+  }
+  .works {
+    row-gap: 40px;
+  }
+  .work,
+  .work.is-last,
+  .others {
+    grid-column: 1 / -1;
+  }
+  .others {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .foot-row {
+    row-gap: 14px;
+  }
+  .foot-row > nav,
+  .foot-note {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site a,
+  .site button {
+    transition: none;
+  }
+}

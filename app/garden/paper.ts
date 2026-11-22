@@ -1,5 +1,5 @@
-import { CENTER_COLORS, CENTER_STYLES, PETAL_SHAPES, shade, type FlowerSpec } from './flower';
-import { LEAF_ASPECT, STEM_COLOR, STEM_WIDTH, centerShapes, flowerView, leafPlacements, petalRings, stemAt, type Shape } from './flower-geometry';
+import { CENTER_COLORS, CENTER_STYLES, LEAF_SHAPES, PETAL_SHAPES, shade, type FlowerSpec } from './flower';
+import { STEM_COLOR, STEM_WIDTH, centerShapes, flowerView, leafAspect, leafPlacements, petalRings, stemAt, type Shape } from './flower-geometry';
 
 /**
  * Canvas renderer: the same flower as `Flower.tsx`, but each petal is a photo of a folded
@@ -11,7 +11,6 @@ import { LEAF_ASPECT, STEM_COLOR, STEM_WIDTH, centerShapes, flowerView, leafPlac
  */
 
 const STEM_SRC = '/garden/stem.webp'; // a straight folded paper strip, running the full height of the image
-const LEAF_SRC = '/garden/leaf.webp'; // a creased paper leaf, base at the bottom centre, tip at the top
 const LEAF_COLOR = shade(STEM_COLOR, 0.1);
 
 const images = new Map<string, Promise<HTMLImageElement>>();
@@ -118,7 +117,7 @@ export async function paintFlower(canvas: HTMLCanvasElement, spec: FlowerSpec, p
   const [img, stemImg, leafImg, centerImg] = await Promise.all([
     load((PETAL_SHAPES[spec.petalShape] ?? PETAL_SHAPES[0]).src),
     load(STEM_SRC),
-    load(LEAF_SRC),
+    load((LEAF_SHAPES[spec.leafShape] ?? LEAF_SHAPES[0]).src),
     centerSrc ? load(centerSrc) : null,
   ]);
   const v = flowerView(spec);
@@ -132,7 +131,7 @@ export async function paintFlower(canvas: HTMLCanvasElement, spec: FlowerSpec, p
   // Leaves: each a paper leaf with its base on the stem, its shadow falling on the stem (and any leaf under it).
   const leaf = tinted(leafImg, LEAF_COLOR);
   const leafShadow = haloSprite(leafImg);
-  const lw = spec.leafSize * LEAF_ASPECT * 1.12; // the photo is a little fuller than the drawn leaf
+  const lw = spec.leafSize * leafAspect(spec);
   const ll = spec.leafSize;
   for (const [x, y, angle] of leafPlacements(spec)) {
     ctx.save();

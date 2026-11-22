@@ -1,4 +1,4 @@
-import { CENTER_COLORS, PETAL_COLORS, PETAL_SHAPES, shade, type FlowerSpec } from './flower';
+import { CENTER_COLORS, LEAF_SHAPES, PETAL_COLORS, PETAL_SHAPES, shade, type FlowerSpec } from './flower';
 
 /**
  * Where everything in a flower goes, shared by the two renderers: `Flower.tsx` (plain SVG,
@@ -62,7 +62,7 @@ export function petalRings(spec: FlowerSpec): Ring[] {
     rings.push({
       count: spec.petals,
       length: spec.petalLength * (1 - i * 0.24),
-      width: spec.petalWidth * (1 - i * 0.14),
+      width: spec.petalWidth * (PETAL_SHAPES[spec.petalShape] ?? PETAL_SHAPES[0]).width * (1 - i * 0.14),
       offset: (i * Math.PI) / spec.petals,
       color: shade(hex, i * 0.2 - 0.06),
     });
@@ -110,14 +110,16 @@ export function leafPlacements(spec: FlowerSpec): [number, number, number][] {
   return out;
 }
 
-export const LEAF_ASPECT = 0.48; // leaf width / length
+/** The leaf type's width / length. */
+export const leafAspect = (spec: FlowerSpec) => (LEAF_SHAPES[spec.leafShape] ?? LEAF_SHAPES[0]).aspect;
 
 export function leafShapes(spec: FlowerSpec): Shape[] {
   let leafL = '';
   let leafR = '';
+  const width = spec.leafSize * leafAspect(spec) * 0.9; // the drawn stand-in is a little slimmer than the photo
   for (const [x, y, angle] of leafPlacements(spec)) {
-    leafL += place(halfPetal(spec.leafSize, spec.leafSize * LEAF_ASPECT, 0.85, -1), angle, x, y);
-    leafR += place(halfPetal(spec.leafSize, spec.leafSize * LEAF_ASPECT, 0.85, 1), angle, x, y);
+    leafL += place(halfPetal(spec.leafSize, width, 0.85, -1), angle, x, y);
+    leafR += place(halfPetal(spec.leafSize, width, 0.85, 1), angle, x, y);
   }
   return leafL ? [{ d: leafL, fill: shade(STEM, 0.2) }, { d: leafR, fill: shade(STEM, -0.12) }] : [];
 }
