@@ -164,6 +164,11 @@ body {
   border-radius: 5px;
   background: var(--bg-2);
 }
+/* A picture with its own outline (the Ness phone standing out of its card): nothing behind it. */
+.work-art.is-cutout {
+  border-radius: 0;
+  background: none;
+}
 .work-art picture {
   display: block;
 }

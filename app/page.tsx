@@ -66,7 +66,7 @@ function Work({ p, href }: { p: Project; href?: string }) {
 
   const body = (
     <>
-      {art && <span className="work-art">{art}</span>}
+      {art && <span className={`work-art${cover?.kind === 'shot' && cover.cutout ? ' is-cutout' : ''}`}>{art}</span>}
       <span className="work-name">{short(p)}</span>
       <span className="work-line">{lines[p.slug] ?? p.card.description}</span>
     </>

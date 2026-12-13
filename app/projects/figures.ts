@@ -40,7 +40,8 @@ export function figuresOf(slug: string): Figure[] {
 }
 
 export type Cover =
-  | { kind: 'shot'; src: string; w: number; h: number }
+  /** `cutout`: the picture has its own outline (transparent around it), so the tile adds no backing or corners. */
+  | { kind: 'shot'; src: string; w: number; h: number; cutout?: boolean }
   /** An animated GIF, with the still frame shown to visitors who asked for less motion. */
   | { kind: 'gif'; src: string; still: string; w: number; h: number }
   /** The project's first figure on its colour. */
@@ -51,7 +52,8 @@ export type Cover =
  * change its entry here. A project with no entry and no figure is listed as text only.
  */
 export const covers: Record<string, Cover> = {
-  ness: { kind: 'shot', src: '/projects/ness-2.png', w: 1327, h: 717 },
+  // The phone stands out of the top of its card; the card's corners are in the picture.
+  ness: { kind: 'shot', src: '/projects/ness-cover-2.webp', w: 2400, h: 1699, cutout: true },
   'smart-scheduler': { kind: 'shot', src: '/projects/schedule-2.png', w: 1920, h: 1920 },
   'chat-lecs': { kind: 'figure' },
   'sort-alyzer': { kind: 'figure' },
