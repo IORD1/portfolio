@@ -32,6 +32,9 @@ asked for both to be left out.
 - `app/figure-tile.tsx`: an anatomy figure (`anatomy/`, recordings in `public/projects/<base>-light.{png,mp4}`)
   multiplied onto its `ground`, so the white card takes the colour. The recording loads and loops once the
   tile is half on screen and pauses off screen. Only the light recordings are used; the dark ones stay on disk.
+- Tab icon: `app/icon.svg` is the logo on its light ground, and on the dark one where the browser runs a
+  dark scheme (a media query inside the file). `app/favicon.ico` is the light logo, for browsers that do not
+  take the SVG; Next refuses an `.ico` whose PNG entries have no alpha channel.
 - The earlier looks (the top-down desk scene, then the grey "page as a plate" frame with a hero wall) are gone;
   the desk scene is in git history, the plate theme was never committed.
 
