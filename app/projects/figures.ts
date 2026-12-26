@@ -45,6 +45,9 @@ export type Cover =
   /** An animated GIF or WebP, with the still frame shown to visitors who asked for less motion. */
   /** `scale`: the picture's width as a share of its column (default 1), for art that reads too big. */
   | { kind: 'gif'; src: string; still: string; w: number; h: number; cutout?: boolean; scale?: number }
+  /** A short clip that plays in view, rests on its last frame and plays again (app/cover-video.tsx). */
+  /** `still`: that last frame, shown before the clip loads and to visitors who asked for less motion. */
+  | { kind: 'video'; src: string; still: string; w: number; h: number }
   /** The project's first figure on its colour. */
   | { kind: 'figure' };
 
@@ -61,8 +64,9 @@ export const covers: Record<string, Cover> = {
   'sort-alyzer': { kind: 'figure' },
   soundscrapper: { kind: 'shot', src: '/projects/sound-scraper-1.png', w: 960, h: 540 },
   shootit: { kind: 'shot', src: '/projects/shootit-1.png', w: 1200, h: 800 },
-  // The cut made in ~/IORD/animephile/brag-output (brag.gif): follow a show, the countdown, the email.
-  animephile: { kind: 'gif', src: '/projects/animephile-brag.gif', still: '/projects/animephile-brag.jpg', w: 854, h: 480 },
+  // A phone's lock screen waking to the "new episode" email, against a colour gradient. The earlier
+  // cut (animephile-brag.gif: follow a show, the countdown, the email) is in public/projects, unused.
+  animephile: { kind: 'video', src: '/projects/animephile-lockscreen.mp4', still: '/projects/animephile-lockscreen.jpg', w: 1280, h: 720 },
   'genre-predictor': { kind: 'figure' },
 };
 

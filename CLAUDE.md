@@ -21,10 +21,14 @@ asked for both to be left out.
 - `app/chrome.tsx`: `SiteHeader` (name mark, the sections as one comma-separated line, the email) and
   `SiteFooter`. The theme toggle is the word "Dark"/"Light" in that line; the loader preview is in the footer.
 - Homepage (`app/page.tsx`): the introduction at statement size, then "Selected work" and "More projects" as
-  loose rows on a twelve-column grid. `SPAN` there sets each tile's width and the layout order.
+  loose rows on a twelve-column grid. `SPAN` there sets each tile's width and the layout order. `DROP` starts
+  a tile part-way down its neighbour's picture: Animephile and Chat-LECS start where the Ness card begins.
 - `app/projects/figures.ts`: per project, its anatomy figures with the flat colour each is printed on
-  (`ground`), what its homepage tile shows (`covers`: a real screenshot or the figure) and its one line
-  (`lines`). A project with neither screenshot nor figure is listed as text only.
+  (`ground`), what its homepage tile shows (`covers`: a real screenshot, a short clip or the figure) and its
+  one line (`lines`). A project with neither screenshot nor figure is listed as text only.
+- `app/cover-video.tsx`: a clip as a tile (Animephile). It plays once the page-load gate has gone and the tile
+  is half on screen, rests on its last frame for `REST_MS` (8 s), then plays again; off screen it pauses.
+  Visitors who asked for less motion get the still (the last frame) and the clip is never loaded.
 - `app/figure-tile.tsx`: an anatomy figure (`anatomy/`, recordings in `public/projects/<base>-light.{png,mp4}`)
   multiplied onto its `ground`, so the white card takes the colour. The recording loads and loops once the
   tile is half on screen and pauses off screen. Only the light recordings are used; the dark ones stay on disk.

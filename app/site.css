@@ -157,6 +157,10 @@ body {
   display: block;
   min-width: 0;
 }
+/* A tile that starts part-way down its neighbour's picture (DROP in app/page.tsx). */
+.work.is-dropped {
+  margin-top: var(--drop);
+}
 .work-art {
   display: block;
   margin-bottom: 0.68em;
@@ -172,7 +176,8 @@ body {
 .work-art picture {
   display: block;
 }
-.work-art img {
+.work-art img,
+.work-art video {
   display: block;
   width: 100%;
   height: auto;
@@ -450,6 +455,10 @@ a.work:hover .work-line {
   .work.is-wide {
     grid-column: 1 / -1;
   }
+  /* Two tiles of one width to a row. */
+  .work.is-dropped {
+    margin-top: var(--drop-even);
+  }
   .work.is-last,
   .others {
     grid-column: span 6;
@@ -482,6 +491,10 @@ a.work:hover .work-line {
   .work.is-last,
   .others {
     grid-column: 1 / -1;
+  }
+  /* One tile to a row: nothing beside it to start against. */
+  .work.is-dropped {
+    margin-top: 0;
   }
   .others {
     grid-template-columns: minmax(0, 1fr);

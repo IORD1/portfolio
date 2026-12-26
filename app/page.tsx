@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { CSSProperties, ReactNode } from 'react';
 import { SiteFooter, SiteHeader } from './chrome';
+import CoverVideo from './cover-video';
 import FigureTile from './figure-tile';
 import { PageLoadingGate } from './loading-screen';
 import { covers, figuresOf, lines } from './projects/figures';
@@ -33,6 +34,47 @@ const FRONT: [slug: string, span: number][] = [
 /** Width of a pictured project in the second section. */
 const QUEST_SPAN = 4;
 const SPAN = new Map(FRONT);
+/**
+ * Tiles that start part-way down the picture of a tile in their row instead of level with it:
+ * `at` is how far down that picture (0.5 is its middle; 0.156 is where the Ness card begins
+ * under its phone).
+ */
+const DROP: Record<string, { beside: string; at: number }> = {
+  animephile: { beside: 'ness', at: 0.156 },
+  'chat-lecs': { beside: 'ness', at: 0.156 },
+};
+/** When the tiles go two to a row: the second tile of each row, with the one it stands beside. */
+const PAIRED = new Map<string, string>();
+{
+  let first: string | undefined;
+  for (const [slug, span] of FRONT) {
+    if (span >= 6) first = undefined; // a wide tile takes a row to itself
+    else if (first) {
+      PAIRED.set(slug, first);
+      first = undefined;
+    } else first = slug;
+  }
+}
+
+/**
+ * The top margin that starts a tile part-way down its neighbour's picture: `--drop` for the
+ * twelve-column rows, `--drop-even` for two tiles to a row (app/site.css), where it applies only
+ * if the two still share a row. A percentage in a margin is of the tile's own width, so the
+ * neighbour's width is worked out from that: `other / span` of it, plus the share of a gap the
+ * two differ by.
+ */
+function dropOf(slug: string, span: number) {
+  const d = DROP[slug];
+  if (!d) return undefined;
+  const c = covers[d.beside];
+  if (!c || c.kind === 'figure') return undefined;
+  const other = SPAN.get(d.beside) ?? QUEST_SPAN;
+  const part = (d.at * c.h) / c.w; // the drop as a share of the neighbour's width
+  return {
+    '--drop': `calc(${((part * other * 100) / span).toFixed(3)}% + ${((part * (other - span)) / span).toFixed(4)} * var(--gap))`,
+    '--drop-even': PAIRED.get(slug) === d.beside ? `${(part * 100).toFixed(3)}%` : '0px',
+  };
+}
 
 const everything = [...selectedWork, ...sideQuests];
 // The front rows, then any selected work the table above does not name yet.
@@ -60,6 +102,8 @@ function Work({ p, href }: { p: Project; href?: string }) {
         <img src={cover.src} alt="" width={cover.w} height={cover.h} loading="lazy" decoding="async" />
       </picture>
     );
+  } else if (cover?.kind === 'video') {
+    art = <CoverVideo src={cover.src} still={cover.still} w={cover.w} h={cover.h} />;
   } else if (fig) {
     art = <FigureTile fig={fig} sizes={sizes} />;
   }
@@ -71,9 +115,10 @@ function Work({ p, href }: { p: Project; href?: string }) {
       <span className="work-line">{lines[p.slug] ?? p.card.description}</span>
     </>
   );
+  const drop = dropOf(p.slug, span);
   const props = {
-    className: `work${art ? '' : ' is-text'}${span >= 6 ? ' is-wide' : ''}`,
-    style: { '--span': span } as CSSProperties,
+    className: `work${art ? '' : ' is-text'}${span >= 6 ? ' is-wide' : ''}${drop ? ' is-dropped' : ''}`,
+    style: { '--span': span, ...drop } as CSSProperties,
   };
 
   if (!href) return <div {...props}>{body}</div>;
