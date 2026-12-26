@@ -42,8 +42,9 @@ export function figuresOf(slug: string): Figure[] {
 export type Cover =
   /** `cutout`: the picture has its own outline (transparent around it), so the tile adds no backing or corners. */
   | { kind: 'shot'; src: string; w: number; h: number; cutout?: boolean }
-  /** An animated GIF, with the still frame shown to visitors who asked for less motion. */
-  | { kind: 'gif'; src: string; still: string; w: number; h: number }
+  /** An animated GIF or WebP, with the still frame shown to visitors who asked for less motion. */
+  /** `scale`: the picture's width as a share of its column (default 1), for art that reads too big. */
+  | { kind: 'gif'; src: string; still: string; w: number; h: number; cutout?: boolean; scale?: number }
   /** The project's first figure on its colour. */
   | { kind: 'figure' };
 
@@ -55,7 +56,8 @@ export const covers: Record<string, Cover> = {
   // The phone stands out of the top of its card; the card's corners are in the picture.
   ness: { kind: 'shot', src: '/projects/ness-cover-2.webp', w: 2400, h: 1699, cutout: true },
   'smart-scheduler': { kind: 'shot', src: '/projects/schedule-2.png', w: 1920, h: 1920 },
-  'chat-lecs': { kind: 'figure' },
+  // Two phones on paper-cut shapes, with nothing behind them.
+  'chat-lecs': { kind: 'gif', src: '/projects/chat-lecs-shield.webp', still: '/projects/chat-lecs-shield.png', w: 480, h: 480, cutout: true, scale: 0.5 },
   'sort-alyzer': { kind: 'figure' },
   soundscrapper: { kind: 'shot', src: '/projects/sound-scraper-1.png', w: 960, h: 540 },
   shootit: { kind: 'shot', src: '/projects/shootit-1.png', w: 1200, h: 800 },

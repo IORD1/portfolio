@@ -55,7 +55,7 @@ function Work({ p, href }: { p: Project; href?: string }) {
   } else if (cover?.kind === 'gif') {
     // An animated GIF is served as it is. Visitors who asked for less motion get its still frame.
     art = (
-      <picture>
+      <picture style={cover.scale ? { width: `${cover.scale * 100}%` } : undefined}>
         <source srcSet={cover.still} media="(prefers-reduced-motion: reduce)" />
         <img src={cover.src} alt="" width={cover.w} height={cover.h} loading="lazy" decoding="async" />
       </picture>
@@ -66,7 +66,7 @@ function Work({ p, href }: { p: Project; href?: string }) {
 
   const body = (
     <>
-      {art && <span className={`work-art${cover?.kind === 'shot' && cover.cutout ? ' is-cutout' : ''}`}>{art}</span>}
+      {art && <span className={`work-art${(cover?.kind === 'shot' || cover?.kind === 'gif') && cover.cutout ? ' is-cutout' : ''}`}>{art}</span>}
       <span className="work-name">{short(p)}</span>
       <span className="work-line">{lines[p.slug] ?? p.card.description}</span>
     </>
