@@ -20,7 +20,9 @@ export type ProjectPage = {
   title: string[];
   subtitle: string;
   meta: { year: string; role: string; stack: string; status: string };
-  screens?: { src: string; alt: string }[]; // optional: sort-alyzer has no screenshots yet
+  // Optional: sort-alyzer has no screenshots yet. With `video` the entry is a clip and `src` its still;
+  // with `loop` too, a silent animation that goes round like a GIF.
+  screens?: { src: string; alt: string; video?: string; loop?: boolean }[];
   sections: Section[];
 };
 

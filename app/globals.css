@@ -324,6 +324,52 @@ section { position: relative; padding: 120px 0; }
   .screen-card { height: clamp(220px, 56vw, 320px); }
 }
 
+/* A clip in the strip (StripClip in ScreensGallery.tsx). Its still gives the card its size; the clip
+   lies over it and shows once it plays. The button on it turns the sound on or off, or plays it. */
+.screen-open {
+  display: block;
+  height: 100%;
+  padding: 0;
+  cursor: inherit;
+}
+.screen-clip video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+}
+.screen-clip video[data-on] { opacity: 1; }
+.screen-sound {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 1;
+  padding: 7px 12px;
+  border: 1px solid var(--line-3);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--fg);
+  transition: border-color 200ms var(--ease), background 200ms var(--ease);
+}
+.screen-sound:hover { border-color: var(--fg); background: var(--bg); }
+
+/* The pictures on a project page (the figure, the strip, the full-size view) cannot be selected.
+   A selection that ran through them (a drag down the page, select all) laid the selection colour
+   over each one as a tint. The text around them still selects. */
+.project-figure .figure,
+.project-screens,
+.lightbox {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
 /* Screenshot lightbox (app/projects/[slug]/ScreensGallery.tsx).
    Nothing OS flavour: circular outline buttons, arrows drawn as dots, dot-matrix counter. */
 .lightbox {
@@ -376,7 +422,8 @@ section { position: relative; padding: 120px 0; }
   from { opacity: 1; transform: none; filter: none; }
   to { opacity: 0; transform: translateX(calc(-1 * var(--lb-shift))) scale(0.97); filter: blur(6px); }
 }
-.lb-figure img {
+.lb-figure img,
+.lb-figure video {
   display: block;
   max-width: min(100%, 1400px);
   max-height: calc(100vh - 144px);
@@ -413,9 +460,9 @@ section { position: relative; padding: 120px 0; }
 .dot-btn:disabled:hover { border-color: var(--line-3); background: color-mix(in srgb, var(--bg) 70%, transparent); }
 .dot-btn:disabled:active { transform: none; }
 
-/* Strip arrows sit on the centred image: --active-w (its width, set from JS) puts the
-   previous arrow just inside its left edge and the next arrow just inside its right edge. */
-.project-screens { --active-w: 0px; --arrow-inset: 14px; }
+/* Strip arrows stay in one place whatever picture is in the middle, wide or tall: at the two ends of
+   the strip, level with its middle. They used to follow the centred picture's edges, so they moved
+   from one picture to the next and from one project to another. */
 .screens-arrow {
   position: absolute;
   top: 50%;
@@ -426,17 +473,18 @@ section { position: relative; padding: 120px 0; }
   background: color-mix(in srgb, var(--bg) 78%, transparent);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  transition: left 450ms var(--ease), right 450ms var(--ease), border-color 200ms var(--ease),
-    background 200ms var(--ease), opacity 200ms var(--ease);
 }
 .screens-arrow:active { transform: translateY(-50%) scale(0.92); }
 .screens-arrow:disabled:active { transform: translateY(-50%); }
-.screens-prev { left: calc(50% - var(--active-w) / 2 + var(--arrow-inset)); }
-.screens-next { right: calc(50% - var(--active-w) / 2 + var(--arrow-inset)); }
+.screens-prev { left: 0; }
+.screens-next { right: 0; }
 @media (max-width: 640px) {
-  .project-screens { --arrow-inset: 10px; }
+  /* A wide picture fills the strip here (88vw, see .screen-card img): the arrows sit 10px inside
+     where its edges are, and in that same place for a narrower picture. */
   .screens-arrow { width: 40px; height: 40px; }
   .screens-arrow svg { width: 20px; height: 20px; }
+  .screens-prev { left: calc(50% - 44vw + 10px); }
+  .screens-next { right: calc(50% - 44vw + 10px); }
 }
 
 .lb-btn { position: absolute; width: 52px; height: 52px; }

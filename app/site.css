@@ -163,6 +163,8 @@ body {
 }
 .work-art {
   display: block;
+  /* A picture shown narrower than its column (`scale` in app/projects/figures.ts). */
+  width: var(--art, auto);
   margin-bottom: 0.68em;
   overflow: hidden;
   border-radius: 5px;
@@ -454,6 +456,9 @@ a.work:hover .work-line {
   }
   .work.is-wide {
     grid-column: 1 / -1;
+  }
+  .work-art {
+    width: var(--art-narrow, auto);
   }
   /* Two tiles of one width to a row. */
   .work.is-dropped {

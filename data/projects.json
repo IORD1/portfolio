@@ -5,10 +5,10 @@
     "chat-lecs",
     "sort-alyzer",
     "soundscrapper",
-    "shootit"
+    "shootit",
+    "animephile"
   ],
   "sideQuests": [
-    "animephile",
     "genre-predictor",
     "sleep-state",
     "job-portal",
@@ -23,24 +23,27 @@
       "card": {
         "size": "wide",
         "description": "Data-driven ranking of neighborhoods. Won \"Best GUI\" at CONVENE 2k24.",
-        "tags": ["React", "Flask", "Google Maps", "Analytics"]
+        "tags": ["React", "Flask", "Mapbox", "Analytics"]
       },
       "links": {
-        "github": "https://github.com/IORD1/NESS"
+        "github": "https://github.com/IORD1/NESS",
+        "tryout": "https://nessapp.vercel.app"
       },
       "page": {
         "title": ["NESS — Neighborhood Evaluation & Scoring System."],
         "subtitle": "A data-driven ranking engine for neighborhoods. Pulls from Google Maps, layers analytics on top, and surfaces a livability score you can actually trust. Awarded \"Best GUI\" at CONVENE 2k24.",
         "meta": {
-          "year": "2024",
+          "year": "2024 · rebuilt 2026",
           "role": "Design + Engineering",
-          "stack": "React · Flask · Maps",
-          "status": "Award-winning"
+          "stack": "React · Flask · Mapbox",
+          "status": "Live"
         },
         "screens": [
+          { "src": "/projects/ness-launch.jpg", "video": "/projects/ness-launch.mp4", "alt": "NESS — launch video" },
           { "src": "/projects/ness-1.png", "alt": "NESS — cover" },
           { "src": "/projects/ness-2.png", "alt": "NESS — product screenshot" },
-          { "src": "/projects/ness-3.png", "alt": "NESS — features" }
+          { "src": "/projects/ness-3.png", "alt": "NESS — features" },
+          { "src": "/projects/ness-city-v3-light.png", "video": "/projects/ness-city-v3-light.mp4", "loop": true, "alt": "NESS — a model city: two pins are dropped and the amenities within 1 km of each light up and are counted" }
         ],
         "sections": [
           {
@@ -105,7 +108,8 @@
         "tags": ["GenAI", "React"]
       },
       "links": {
-        "github": "https://github.com/IORD1/smart-sheduler"
+        "github": "https://github.com/IORD1/smart-sheduler",
+        "tryout": "https://smartsheduler.netlify.app/"
       },
       "page": {
         "title": ["Smart Scheduler.", "Your calendar, thought about."],
@@ -118,24 +122,25 @@
         },
         "screens": [
           {
-            "src": "/projects/schedule-1.png",
-            "alt": "Smart Scheduler — brain dump"
+            "src": "/projects/smart-scheduler-login.webp",
+            "alt": "Smart Scheduler — sign-in screen"
           },
           {
-            "src": "/projects/schedule-2.png",
-            "alt": "Smart Scheduler — AI preview"
+            "src": "/projects/smart-scheduler-day.webp",
+            "alt": "Smart Scheduler — the day's schedule"
           },
           {
-            "src": "/projects/schedule-3.png",
-            "alt": "Smart Scheduler — schedule view"
+            "src": "/projects/smart-scheduler-launch.jpg",
+            "video": "/projects/smart-scheduler-launch.mp4",
+            "alt": "Smart Scheduler — launch video"
           },
           {
-            "src": "/projects/schedule-4.png",
-            "alt": "Smart Scheduler — energy map"
+            "src": "/projects/smart-scheduler-personalise.jpg",
+            "alt": "Smart Scheduler — settings, the energy map and the schedule in the light theme"
           },
           {
-            "src": "/projects/schedule-5.png",
-            "alt": "Smart Scheduler — settings"
+            "src": "/projects/smart-scheduler-plan-flow.jpg",
+            "alt": "Smart Scheduler — list your tasks, review the plan the AI made, then see your day"
           }
         ],
         "sections": [
@@ -191,7 +196,11 @@
           "status": "Research"
         },
         "screens": [
-          { "src": "/projects/chat-lecs-1.jpg", "alt": "Project screenshot" }
+          { "src": "/projects/chat-lecs-login.webp", "alt": "Chat-LECS — sign-in screen: a local private key, every message signed, everybody verified" },
+          { "src": "/projects/chat-lecs-chat.webp", "alt": "Chat-LECS — a group chat where every message carries a valid-signature badge" },
+          { "src": "/projects/chat-lecs-launch.jpg", "video": "/projects/chat-lecs-launch.mp4", "alt": "Chat-LECS — launch video" },
+          { "src": "/projects/chat-lecs-tampered.webp", "alt": "Chat-LECS — a message edited in the database is marked with an invalid signature" },
+          { "src": "/projects/chat-lecs-unsigned.webp", "alt": "Chat-LECS — with signing switched off, a message is marked unsigned" }
         ],
         "sections": [
           {
@@ -277,7 +286,9 @@
           {
             "src": "/projects/sound-scraper-1.png",
             "alt": "Project screenshot"
-          }
+          },
+          { "src": "/projects/soundscrapper-launch.jpg", "video": "/projects/soundscrapper-launch.mp4", "alt": "SoundScrapper — launch video" },
+          { "src": "/projects/soundscrapper-light.png", "video": "/projects/soundscrapper-light.mp4", "loop": true, "alt": "SoundScrapper — the app as a machine: a playlist link goes in, each song is found, and six MP3s land in the downloads tray" }
         ],
         "sections": [
           {
@@ -318,7 +329,8 @@
           "status": "Playable"
         },
         "screens": [
-          { "src": "/projects/shootit-1.png", "alt": "Project screenshot" }
+          { "src": "/projects/shootit-1.png", "alt": "Project screenshot" },
+          { "src": "/projects/shootit-light.png", "video": "/projects/shootit-light.mp4", "loop": true, "alt": "ShootIt++ — the game as a machine: asteroids are shot, and the game window grows" }
         ],
         "sections": [
           {
@@ -347,7 +359,49 @@
         "tags": ["Next.js", "Firebase Auth"]
       },
       "links": {
-        "github": "https://github.com/IORD1/Animephile"
+        "github": "https://github.com/IORD1/Animephile",
+        "tryout": "https://animephile.vercel.app/"
+      },
+      "page": {
+        "title": ["Animephile.", "Never miss an episode."],
+        "subtitle": "An anime tracker built around one button. Follow a show, and on the day a new episode airs it emails you. Google sign-in, anime data from the public Jikan API, and a daily job that sends each reminder exactly once.",
+        "meta": {
+          "year": "2023 · rebuilt 2026",
+          "role": "Design + Engineering",
+          "stack": "Next.js · MongoDB · Firebase",
+          "status": "Live"
+        },
+        "screens": [
+          { "src": "/projects/animephile-landing.webp", "alt": "Animephile — the sign-in page: Never miss an episode" },
+          { "src": "/projects/animephile-discover.webp", "alt": "Animephile — the home page: the episodes airing today and the top airing shows" },
+          { "src": "/projects/animephile-show.webp", "alt": "Animephile — a show's page with a countdown to its next episode" },
+          { "src": "/projects/animephile-subs.webp", "alt": "Animephile — the profile page: the followed shows and the notification settings" },
+          { "src": "/projects/animephile-phones.webp", "alt": "Animephile — the profile and a show's page on two phones" }
+        ],
+        "sections": [
+          {
+            "heading": "Overview",
+            "paragraphs": [
+              "Keeping up with seasonal anime means remembering which show airs on which day, and dodging spoilers until you have watched it. Animephile replaces that with one button: Follow. Sign in with Google, browse what is airing and what is top-rated, and follow the shows you care about.",
+              "From then on a job runs every day. It checks what airs, matches that against everyone's list and sends an illustrated email, once per episode and never twice. An inbox in the app keeps every email it has sent, and the profile page holds your list and your notification settings."
+            ]
+          },
+          {
+            "heading": "Details",
+            "list": [
+              "Follow from the home page, the day's schedule, the top list, search or a show's own page, which counts down to its next episode",
+              "A daily Vercel Cron job reads the day's schedule, finds the matching subscriptions in MongoDB and sends the emails through Nodemailer",
+              "Each subscription records the day it was last notified, so a second run on the same day sends nothing",
+              "Anime data comes from the Jikan API through a cache in MongoDB: the stored copy is served at once and refreshed in the background",
+              "An inbox of every email sent, and a profile page to mute emails or remove a show",
+              "Redesigned in 2026 as a manga-style print layout (cream paper, black ink, one red) and made to work on phones"
+            ]
+          },
+          {
+            "heading": "Stack",
+            "stackLine": "Next.js · React · MongoDB Atlas · Firebase Auth · Jikan API · Nodemailer · Vercel Cron"
+          }
+        ]
       }
     },
     "genre-predictor": {

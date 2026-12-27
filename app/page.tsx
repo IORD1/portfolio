@@ -17,7 +17,7 @@ const short = (p: Project) => p.navTitle ?? p.name;
 
 /**
  * The first section, row by row: which project stands where and how many of the twelve columns it
- * takes. A row is the tiles that add up to twelve: 5 + 4 + 3, then 4 + 5 + 3, then 6 and the
+ * takes. A row is the tiles that add up to twelve: 5 + 4 + 3, then 4 + 4 + 4, then 6 and the
  * closing note. Projects come from either list in data/projects.json, in this order and not the
  * data's, so that every row has a dark screenshot next to a tile of flat colour. Only the ones
  * with a page of their own link to it; the others open their repository.
@@ -27,8 +27,8 @@ const FRONT: [slug: string, span: number][] = [
   ['animephile', 4],
   ['chat-lecs', 3],
   ['smart-scheduler', 4],
-  ['sort-alyzer', 5],
-  ['soundscrapper', 3],
+  ['sort-alyzer', 4],
+  ['soundscrapper', 4],
   ['shootit', 6],
 ];
 /** Width of a pictured project in the second section. */
@@ -87,13 +87,27 @@ const quests = sideQuests.filter((p) => !SPAN.has(p.slug));
 /** A project as the site mentions it: its picture if it has one, its name, and one line. */
 function Work({ p, href }: { p: Project; href?: string }) {
   const span = SPAN.get(p.slug) ?? QUEST_SPAN;
-  const sizes = `(max-width: 700px) 100vw, (max-width: 1000px) 50vw, ${Math.round((span / 12) * 100)}vw`;
   const cover = covers[p.slug];
+  // A screenshot can be shown narrower than its column (`scale` in app/projects/figures.ts), and by
+  // another share where the tiles stand one or two to a row (`scaleNarrow`; the widths are in app/site.css).
+  const shrink = cover?.kind === 'shot' ? (cover.scale ?? 1) : 1;
+  const shrinkNarrow = cover?.kind === 'shot' ? (cover.scaleNarrow ?? shrink) : 1;
+  const vw = (share: number, by: number) => `${Math.round(share * by)}vw`;
+  const sizes = `(max-width: 700px) ${vw(100, shrinkNarrow)}, (max-width: 1000px) ${vw(50, shrinkNarrow)}, ${vw((span / 12) * 100, shrink)}`;
   const fig = figuresOf(p.slug)[0];
 
   let art: ReactNode = null;
   if (cover?.kind === 'shot') {
-    art = <Image src={cover.src} alt="" width={cover.w} height={cover.h} sizes={sizes} />;
+    // With a picture for the dark theme, both are in the page and the theme shows one (`only-light`,
+    // `only-dark` in app/site.css). They load lazily, so the hidden one is not fetched.
+    art = cover.dark ? (
+      <>
+        <Image className="only-light" src={cover.src} alt="" width={cover.w} height={cover.h} sizes={sizes} />
+        <Image className="only-dark" src={cover.dark.src} alt="" width={cover.dark.w} height={cover.dark.h} sizes={sizes} />
+      </>
+    ) : (
+      <Image src={cover.src} alt="" width={cover.w} height={cover.h} sizes={sizes} />
+    );
   } else if (cover?.kind === 'gif') {
     // An animated GIF is served as it is. Visitors who asked for less motion get its still frame.
     art = (
@@ -110,7 +124,18 @@ function Work({ p, href }: { p: Project; href?: string }) {
 
   const body = (
     <>
-      {art && <span className={`work-art${(cover?.kind === 'shot' || cover?.kind === 'gif') && cover.cutout ? ' is-cutout' : ''}`}>{art}</span>}
+      {art && (
+        <span
+          className={`work-art${(cover?.kind === 'shot' || cover?.kind === 'gif') && cover.cutout ? ' is-cutout' : ''}`}
+          style={
+            shrink < 1 || shrinkNarrow < 1
+              ? ({ '--art': `${shrink * 100}%`, '--art-narrow': `${shrinkNarrow * 100}%` } as CSSProperties)
+              : undefined
+          }
+        >
+          {art}
+        </span>
+      )}
       <span className="work-name">{short(p)}</span>
       <span className="work-line">{lines[p.slug] ?? p.card.description}</span>
     </>

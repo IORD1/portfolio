@@ -25,13 +25,27 @@ asked for both to be left out.
   a tile part-way down its neighbour's picture: Animephile and Chat-LECS start where the Ness card begins.
 - `app/projects/figures.ts`: per project, its anatomy figures with the flat colour each is printed on
   (`ground`), what its homepage tile shows (`covers`: a real screenshot, a short clip or the figure) and its
-  one line (`lines`). A project with neither screenshot nor figure is listed as text only.
+  one line (`lines`). A project with neither screenshot nor figure is listed as text only. A screenshot can
+  name a second picture for the dark theme (`dark`: Smart Scheduler's card is dark on the light site and light
+  on the dark one) and a `scale` to stand narrower than its column, with `scaleNarrow` for the one- and two-to-a-row layouts
+  (Sort-Alyzer's versus card: the user asked for it 30% smaller, then for SoundScrapper bigger, so the row is
+  4 + 4 + 4 and Sort-Alyzer is 0.88 of four columns, the same width as 0.7 of five). Smart Scheduler, Chat-LECS, NESS and Animephile have no figure at the top of
+  their pages: the user had the first three taken off, and Animephile's page was made after that. NESS keeps one of its three (Colour city), untinted, as the last
+  entry of its picture strip, and the figures of SoundScrapper (last in its strip) and ShootIt++ (second) were moved into their strips the same way.
+  ShootIt++'s tile is the game window alone (`cutout`, at 0.3 of its column: the user asked for half of the 0.6 it first had).
 - `app/cover-video.tsx`: a clip as a tile (Animephile). It plays once the page-load gate has gone and the tile
   is half on screen, rests on its last frame for `REST_MS` (8 s), then plays again; off screen it pauses.
   Visitors who asked for less motion get the still (the last frame) and the clip is never loaded.
 - `app/figure-tile.tsx`: an anatomy figure (`anatomy/`, recordings in `public/projects/<base>-light.{png,mp4}`)
   multiplied onto its `ground`, so the white card takes the colour. The recording loads and loops once the
   tile is half on screen and pauses off screen. Only the light recordings are used; the dark ones stay on disk.
+- `app/projects/[slug]/ScreensGallery.tsx`: the picture strip on a project page and its full-size view. The
+  arrows stay at the two ends of the strip whatever picture is in the middle, and the pictures cannot be
+  selected (the selection colour tinted them): the user asked for both. An entry with `video` in
+  `data/projects.json` is a clip and `src` its still (the launch videos of Smart Scheduler, Chat-LECS, NESS and SoundScrapper; NESS's is the first card, so it starts when the strip comes on screen). With `loop` too it
+  is a silent animation that goes round like a GIF while it is the centred card (NESS's Colour city, the machines of SoundScrapper and ShootIt++). A clip
+  without `loop` plays once, quietly
+  (`LOW_VOLUME`), the first time it is the centred card and on screen; the button on it is for sound and replay.
 - Tab icon: `app/icon.svg` is the logo on its light ground, and on the dark one where the browser runs a
   dark scheme (a media query inside the file). `app/favicon.ico` is the light logo, for browsers that do not
   take the SVG; Next refuses an `.ico` whose PNG entries have no alpha channel.
